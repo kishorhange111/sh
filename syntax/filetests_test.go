@@ -2535,8 +2535,15 @@ var fileTestsParams = []fileTestCase{
 	),
 	fileTest(
 		[]string{"echo ${#foo:-bar}"},
-		langErr("1:12: cannot combine multiple parameter expansion operators", LangBash|LangMirBSDKorn|LangPOSIX|LangZsh),
-		flipConfirm(LangZsh, "zsh takes the length of `${foo:-bar}`"),
+		langErr("1:12: cannot combine multiple parameter expansion operators", LangBash|LangMirBSDKorn|LangPOSIX),
+		langFile(call(litWord("echo"), word(&ParamExp{
+			Length: true,
+			Param:  lit("foo"),
+			Exp: &Expansion{
+				Op:   DefaultUnsetOrNull,
+				Word: litWord("bar"),
+			},
+		})), LangZsh),
 	),
 	fileTest(
 		[]string{"echo ${%foo:1:3}"},
@@ -2546,33 +2553,71 @@ var fileTestsParams = []fileTestCase{
 	),
 	fileTest(
 		[]string{"echo ${#foo%x}"},
-		langErr("1:12: cannot combine multiple parameter expansion operators", LangMirBSDKorn|LangBash|LangPOSIX|LangZsh),
-		flipConfirm(LangZsh, "zsh takes the length of `${foo%x}`"),
+		langErr("1:12: cannot combine multiple parameter expansion operators", LangMirBSDKorn|LangBash|LangPOSIX),
+		langFile(call(litWord("echo"), word(&ParamExp{
+			Length: true,
+			Param:  lit("foo"),
+			Exp: &Expansion{
+				Op:   RemSmallSuffix,
+				Word: litWord("x"),
+			},
+		})), LangZsh),
 	),
 	fileTest(
 		[]string{"echo ${#foo:#bar}"},
-		langErr("1:12: cannot combine multiple parameter expansion operators", LangBash|LangMirBSDKorn|LangPOSIX|LangZsh),
-		flipConfirm(LangZsh, "zsh takes the length of `${foo:#bar}`"),
+		langErr("1:12: cannot combine multiple parameter expansion operators", LangBash|LangMirBSDKorn|LangPOSIX),
+		langFile(call(litWord("echo"), word(&ParamExp{
+			Length: true,
+			Param:  lit("foo"),
+			Exp: &Expansion{
+				Op:   MatchEmpty,
+				Word: litWord("bar"),
+			},
+		})), LangZsh),
 	),
 	fileTest(
 		[]string{"echo ${#foo/a/}"},
-		langErr("1:12: cannot combine multiple parameter expansion operators", LangBash|LangMirBSDKorn|LangPOSIX|LangZsh),
-		flipConfirm(LangZsh, "zsh takes the length of `${foo/a/}`"),
+		langErr("1:12: cannot combine multiple parameter expansion operators", LangBash|LangMirBSDKorn|LangPOSIX),
+		langFile(call(litWord("echo"), word(&ParamExp{
+			Length: true,
+			Param:  lit("foo"),
+			Repl: &Replace{
+				Orig: litWord("a"),
+			},
+		})), LangZsh),
 	),
 	fileTest(
 		[]string{"echo ${#foo#a}"},
-		langErr("1:12: cannot combine multiple parameter expansion operators", LangBash|LangMirBSDKorn|LangPOSIX|LangZsh),
-		flipConfirm(LangZsh, "zsh takes the length of `${foo#a}`"),
+		langErr("1:12: cannot combine multiple parameter expansion operators", LangBash|LangMirBSDKorn|LangPOSIX),
+		langFile(call(litWord("echo"), word(&ParamExp{
+			Length: true,
+			Param:  lit("foo"),
+			Exp: &Expansion{
+				Op:   RemSmallPrefix,
+				Word: litWord("a"),
+			},
+		})), LangZsh),
 	),
 	fileTest(
 		[]string{"echo ${#foo:1:2}"},
-		langErr("1:12: cannot combine multiple parameter expansion operators", LangBash|LangMirBSDKorn|LangPOSIX|LangZsh),
-		flipConfirm(LangZsh, "zsh takes the length of `${foo:1:2}`"),
+		langErr("1:12: cannot combine multiple parameter expansion operators", LangBash|LangMirBSDKorn|LangPOSIX),
+		langFile(call(litWord("echo"), word(&ParamExp{
+			Length: true,
+			Param:  lit("foo"),
+			Slice: &Slice{
+				Offset: litWord("1"),
+				Length: litWord("2"),
+			},
+		})), LangZsh),
 	),
 	fileTest(
 		[]string{"echo ${#foo:t}"},
-		langErr("1:12: cannot combine multiple parameter expansion operators", LangBash|LangMirBSDKorn|LangPOSIX|LangZsh),
-		flipConfirm(LangZsh, "zsh takes the length of `${foo:t}`"),
+		langErr("1:12: cannot combine multiple parameter expansion operators", LangBash|LangMirBSDKorn|LangPOSIX),
+		langFile(call(litWord("echo"), word(&ParamExp{
+			Length:    true,
+			Param:     lit("foo"),
+			Modifiers: lits("t"),
+		})), LangZsh),
 	),
 	fileTest(
 		[]string{"echo ${foo[1 2]}"},

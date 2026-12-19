@@ -1838,7 +1838,7 @@ zshPrefixLoop:
 		p.next()
 		return pe
 	}
-	if p.tok != _EOF && (pe.Length || pe.Width || pe.IsSet) {
+	if p.tok != _EOF && ((pe.Length && !p.lang.in(LangZsh)) || pe.Width || pe.IsSet) {
 		p.curErr("cannot combine multiple parameter expansion operators")
 	}
 	switch p.tok {

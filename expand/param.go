@@ -140,6 +140,8 @@ func unsupportedParam(pe *syntax.ParamExp) bool {
 		return true
 	case pe.Short && pe.Length: // $#a
 		return true
+	case pe.Length && (pe.Slice != nil || pe.Repl != nil || pe.Exp != nil): // ${#a:-b}, ${#a/x/y}, ${#a:1:2}
+		return true
 	case pe.Width, pe.IsSet: // ${%a} or ${+a}
 		return true
 	case pe.Split != syntax.OptUnset, pe.GlobSubst != syntax.OptUnset,
